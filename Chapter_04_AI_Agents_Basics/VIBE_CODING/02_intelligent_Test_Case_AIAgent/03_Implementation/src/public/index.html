@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Intelligent Test Plan Agent</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <nav class="nav">
+      <span class="brand">🧪 Intelligent Test Plan Agent</span>
+      <button class="tab active" data-view="main">Main page</button>
+      <button class="tab" data-view="settings">Settings</button>
+    </nav>
+
+    <!-- Main page -->
+    <main class="page" id="view-main">
+      <h1 class="title">Main page</h1>
+      <section class="box reply" aria-live="polite">
+        <p class="state" id="state">Reply with Test Plan will appear here. Enter a Jira ticket below.</p>
+        <div id="result" hidden>
+          <div class="meta" id="meta"></div>
+          <div id="warnings"></div>
+          <div class="actions">
+            <button id="copy">Copy Markdown</button>
+            <button id="download">Download .md</button>
+          </div>
+          <article class="plan" id="plan"></article>
+        </div>
+      </section>
+      <form class="box prompt" id="prompt-form">
+        <input id="ticket" aria-label="Prompt (JIRA Ticket)" placeholder="Prompt (JIRA Ticket), e.g. QA-123 or a /browse/ URL" autocomplete="off" />
+        <button type="submit" id="generate">Generate</button>
+      </form>
+      <p class="note" id="provider-note"></p>
+    </main>
+
+    <!-- Settings -->
+    <main class="page" id="view-settings" hidden>
+      <h1 class="title">Settings</h1>
+
+      <section class="box card">
+        <h2>JIRA Connection</h2>
+        <label>Token<input type="password" id="jiraToken" autocomplete="off" /></label>
+        <label>Email<input type="email" id="jiraEmail" autocomplete="off" /></label>
+        <label>URL<input type="url" id="jiraBaseUrl" placeholder="https://your-domain.atlassian.net" /></label>
+        <div class="row"><button id="test-jira">Test Connection</button></div>
+        <p class="msg" id="msg-jira" role="status"></p>
+      </section>
+
+      <section class="box card">
+        <h2>LLM Configuration</h2>
+        <ol>
+          <li>
+            <label class="radio"><input type="radio" name="provider" value="ollama" /> Ollama Connection</label>
+            <div class="pair">
+              <input type="url" id="ollamaUrl" aria-label="Ollama URL" />
+              <input id="ollamaModel" aria-label="Ollama model" />
+            </div>
+          </li>
+          <li>
+            <label class="radio"><input type="radio" name="provider" value="groq" />
+              <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">↗ Groq.com</a> (API key)</label>
+            <div class="pair">
+              <input type="password" id="groqApiKey" aria-label="Groq API key" autocomplete="off" />
+              <input id="groqModel" aria-label="Groq model" />
+            </div>
+          </li>
+        </ol>
+        <div class="row">
+          <button id="test-ollama">Test Local LLM</button>
+          <button id="test-groq">Test Groq.com</button>
+        </div>
+        <p class="msg" id="msg-llm" role="status"></p>
+      </section>
+
+      <div class="row">
+        <button id="clear">Clear (use server defaults)</button>
+      </div>
+      <p class="note">Settings are kept in this browser tab only (sessionStorage) and sent with each request. Blank fields use the server's .env defaults.</p>
+    </main>
+  </div>
+  <script src="/vendor/marked.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
