@@ -140,8 +140,8 @@ AITesterBlueprint5x/
 ## 🚀 Getting started
 
 ```bash
-git clone https://github.com/PramodDutta/AITesterBlueprint5x.git
-cd AITesterBlueprint5x
+git clone https://github.com/errandhir26/AITestBluePrint5X.git
+cd AITestBluePrint5X
 
 # Chapter 01: no build step, just open the guide
 open Chapter_01_LLM_Basics/LLM_Fundamentals.html
