@@ -1,6 +1,8 @@
 # Plan: Jira Bug Creator AI Agent (n8n)
 
-**Status (3 Dec 2026):** working in n8n. Human review was confirmed by the owner on KAN-10. Next: the remaining test cases, then the public chat link and the pilot.
+**Status (3 Dec 2026):** working in n8n with the YES confirmation in the chat (section 9), confirmed by the owner on KAN-10. The exported workflow is `02_CreateJira_AIAgent.json`.
+
+**Not in the exported workflow yet:** the chat password (Basic Auth), Priority and Labels (section 6), the duplicate search (section 5), and the Human review buttons (sections 7 and 8).
 
 ## Context
 QA testers describe bugs in different ways, so Jira tickets vary in quality. We will share one chat link with the QA team. A tester describes a bug in plain words, the agent asks for anything missing, shows a properly formatted draft, and creates the Jira ticket only after the tester approves it.
@@ -348,7 +350,7 @@ The search query was tested directly in Jira and finds KAN-9. Field labels can d
 ## Files in this folder
 - `Plan.md`: this plan, including the prompts
 - `Copy_Prompts.html`: the same prompts with Copy buttons. Regenerate it when the prompts change
-- `Create_Jira_AIAgent.json` (to add after testing): the n8n workflow export. Check it for secrets before committing
+- `02_CreateJira_AIAgent.json`: the n8n workflow export, without credentials or account details
 - `QA_Team_Guide.md` (to add before the pilot): one page for testers
 
 ## Decisions needed before rollout

@@ -20,7 +20,6 @@ Hands-on course material from **The Testing Academy** for testers moving into AI
   - [03.2 · Context Files](#032--context-files)
   - [04 · Jira Test Plan AI Agent (vibe-coded app)](#04--jira-test-plan-ai-agent-vibe-coded-app)
   - [05 · n8n Jira Test Plan Agent](#05--n8n-jira-test-plan-agent)
-- [Learnings](#-learnings)
 
 ---
 
@@ -55,7 +54,7 @@ flowchart LR
 | 03.1 | [Reusable QA Prompt Templates](Chapter_03_Prompt_Engineering_QA/01_reuse-templates/) | Six fill-in-the-blank prompts: basic, PRD-based, API, negative, security and regression test cases | Prompt templates (Markdown) | ✅ |
 | 03.2 | [Context Files](Chapter_03_Prompt_Engineering_QA/00_context-vwo/) | Four context files (project, feature, testing, constraints) you fill once and paste above any prompt | Context templates (Markdown) | ✅ |
 | 04 | [Jira Test Plan AI Agent](Chapter_04_AI_Agents_Basics/VIBE_CODING/01_Intelligent_Test_Planning_AIAgent/) | A web app vibe-coded from a RICE-POT prompt: enter a Jira ID, get a test plan built on the template. [Live demo](https://ai5x-testplanaigent.vercel.app) | React + Express + Groq / Ollama, on Vercel | ✅ |
-| 05 | [n8n Jira Test Plan Agent](Chapter_05_AIAgents_n8n/01_JIRAAIAgent.json) | The same Jira -> test plan job as a 4-node n8n workflow: chat trigger, AI Agent, Groq model, Jira tool | n8n workflow export (JSON) | ✅ |
+| 05 | [n8n Jira Bug Creator Agent](Chapter_05_AIAgents_n8n/02_Create_Jira_AIAgent/) | Chat with an agent that turns a tester's notes into a formatted Jira bug, shows the draft, and creates it only after the tester replies YES | n8n workflow (JSON) + plan and prompts | ✅ |
 
 ---
 
@@ -129,9 +128,10 @@ AITesterBlueprint5x/
 │   ├── 02_Test_Strategy_Builder_AIAgent/    # next agent (empty)
 │   └── 03_Test_Case_CreationAI_Agent/       # next agent (empty)
 ├── Chapter_05_AIAgents_n8n/
-│   └── 01_JIRAAIAgent.json                  # n8n workflow: chat -> agent -> Groq + Jira tool
-├── learnings/                               # one-page approach notes per solved problem
-├── output/                                  # generated test plans (HTML + PDF)
+│   └── 02_Create_Jira_AIAgent/
+│       ├── Plan.md                          # design, prompts, build steps, test cases
+│       ├── 02_CreateJira_AIAgent.json       # n8n workflow to import
+│       └── Copy_Prompts.html                # the prompts with copy buttons
 └── .env                                     # Jira credentials, git-ignored
 ```
 
@@ -161,7 +161,7 @@ mvn clean test
 cd Chapter_04_AI_Agents_Basics/VIBE_CODING/01_Intelligent_Test_Planning_AIAgent/02_Implementation
 npm install && npm start      # http://localhost:3000
 
-# Chapter 05: n8n -> Workflows -> Import from file -> Chapter_05_AIAgents_n8n/01_JIRAAIAgent.json
+# Chapter 05: n8n -> Workflows -> Import from file -> Chapter_05_AIAgents_n8n/02_Create_Jira_AIAgent/02_CreateJira_AIAgent.json
 ```
 
 ---
@@ -225,7 +225,7 @@ bash Chapter_00_SKILL_Basics/01_advance-skills/testplan-creator-skill_a/scripts/
 # -> { "key": "VWO-49", "summary": ..., "priority": ..., "description": ..., "links": [...] }
 ```
 
-Sample outputs: [VWO-49-test-plan.pdf](Chapter_00_SKILL_Basics/01_advance-skills/testplan-creator-skill_a/output/VWO-49-test-plan.pdf), [VWO_Login_Dashboard_Test_Plan.pdf](output/VWO_Login_Dashboard_Test_Plan.pdf).
+Sample output: [VWO-49-test-plan.pdf](Chapter_00_SKILL_Basics/01_advance-skills/testplan-creator-skill_a/output/VWO-49-test-plan.pdf).
 
 ---
 
@@ -682,59 +682,24 @@ export function resolveSettings(input, defaults = serverDefaults) {
 
 ---
 
-### 05 · n8n Jira Test Plan Agent
+### 05 · n8n Jira Bug Creator Agent
 
-**Concept:** [01_JIRAAIAgent.json](Chapter_05_AIAgents_n8n/01_JIRAAIAgent.json) is an n8n workflow export that does Chapter 04's job with no code: a **chat trigger** passes your message to an **AI Agent** node, which uses a **Groq** model (`openai/gpt-oss-120b`) and calls a **Jira tool** to fetch the issue before writing the plan.
+**Concept:** a tester describes a bug in an n8n chat. The **AI Agent** asks for missing details and shows a draft in a fixed format. The tester replies **YES** to create it, or says what to change.
 
-**Why:** Chapter 04 hard-codes the steps (fetch, then generate). Here the agent decides when to call the Jira tool, which is the core idea of an AI agent: a model plus tools plus a goal.
-
-**Q&A: why use this?**
-- **Q: When do I reach for it?** A: When you want to change prompts, models or tools by clicking, or add steps (post to Slack, save to Drive) without writing code.
-- **Q: What does it replace?** A: Chapter 04's backend. The `$fromAI('Issue_Key')` expression lets the model fill in the issue key from your chat message, so there is no input parsing code.
-- **Q: What's the gotcha?** A: Credentials are not in the export. After import, attach your own "Groq account" and "Jira SW Cloud account" credentials. The chat trigger is set to `public: true`, so anyone with its URL can use your Jira and Groq; turn that off unless you mean to share it.
+**Why:** Chapter 04 only reads from Jira. This agent writes to it, so a person must check every draft first. The prompt asks for YES, and an expression in the Jira node sends an empty summary unless the latest message is just "yes", which Jira rejects.
 
 ```mermaid
 flowchart LR
-    T["When chat message received<br/>chatTrigger"] --> A["AI Agent<br/>RICE-POT system message"]
-    M["Groq Chat Model<br/>openai/gpt-oss-120b"] -. language model .-> A
-    J["Get an issue in Jira Software<br/>jiraTool, operation: get"] -. tool .-> A
-    A --> O["Test plan in the chat reply"]
+    T["When chat message received"] --> A["AI Agent<br/>RICE-POT system message"]
+    M["Brain<br/>gpt-5-mini"] -. language model .-> A
+    S["Simple Memory"] -. memory .-> A
+    J["Create an issue in Jira Software<br/>only after YES"] -. tool .-> A
+    A --> O["Draft, question or Jira link in the chat"]
 
     classDef guard fill:#fff3e0,stroke:#ef6c00,color:#e65100
     class J guard
 ```
 
-| | Ch 04 app | Ch 05 n8n |
-|:--|:--|:--|
-| Who decides to call Jira | The code, always first | The agent, as a tool call |
-| Change the prompt | Edit `prompt.js`, redeploy | Edit the AI Agent node |
-| Template check / tests | Yes (section check, 16 tests) | No |
+**Set up:** import [02_CreateJira_AIAgent.json](Chapter_05_AIAgents_n8n/02_Create_Jira_AIAgent/02_CreateJira_AIAgent.json) into n8n. Credentials are not in the file, so attach your own for the model and Jira. Then pick your Jira project and issue type, and replace `YOUR-DOMAIN` in the system message. The chat is set to public with no password: choose Basic Auth in the chat trigger before you publish it.
 
-**Code sample:** the Jira tool node from the export. The model supplies `Issue_Key` at run time.
-
-```json
-{
-  "name": "Get an issue in Jira Software",
-  "type": "n8n-nodes-base.jiraTool",
-  "parameters": {
-    "operation": "get",
-    "issueKey": "={{ $fromAI('Issue_Key', ``, 'string') }}",
-    "additionalFields": {}
-  }
-}
-```
-
-**What to check:** send "Create a test plan for VWO-140" and open the execution log. The Jira tool should run once with `Issue_Key = VWO-140` before the agent answers.
-
----
-
-## 🧠 Learnings
-
-[learnings/](learnings/) holds one-page notes on how a non-trivial problem was solved: the approach, the judgment calls, and one reusable rule.
-
-| Date | Note |
-|:-----|:-----|
-| 2026-10-25 | [Jira ticket to review-ready test plan PDF](learnings/2026-10-25-jira-ticket-to-test-plan-pdf.md) |
-| 2026-11-01 | [Salesforce login Selenium framework from a RICE-POT prompt](learnings/2026-11-01-salesforce-login-selenium-from-rice-pot.md) |
-| 2026-11-15 | [Jira 401 from a malformed API token in .env](learnings/2026-11-15-jira-401-malformed-token.md) |
-| 2026-11-15 | [Moving a settings-page app to a public serverless host](learnings/2026-11-15-serverless-per-request-credentials.md) |
+**What to check:** send "Login is broken". The agent should ask for details and create nothing. Then send a complete bug: a draft must appear, and nothing may reach Jira until you reply YES. [Plan.md](Chapter_05_AIAgents_n8n/02_Create_Jira_AIAgent/Plan.md) has the test cases, the prompts, and the next steps: a duplicate search and an n8n Human review step with Approve and Decline buttons.
