@@ -143,7 +143,7 @@ Friendly and brief in the chat. Factual and technical in the bug.</pre></div>
 <div class="block"><button class="copy">Copy</button><pre>{{ $fromAI('summary', 'Bug title in the form [Module] What fails, and when. Maximum 120 characters', 'string') }}</pre></div>
 <p><b>Additional Fields → Description</b> (Expression)</p>
 <div class="block"><button class="copy">Copy</button><pre>{{ $fromAI('description', 'Full bug description in Jira wiki markup, using the headings and order from the system message', 'string') }}</pre></div>
-<p><b>Additional Fields → Priority</b> (choose "By ID", then Expression). If you leave it out, Jira sets every bug to Medium.</p>
+<p><b>Additional Fields → Priority</b> (choose "By ID", then Expression). If you leave it out, Jira sets every bug to Medium. The Priority field must also be on the Bug form in <button class="chip" title="Click to copy">KAN</button> (Project settings → Bug → add Priority). It is not there today, and Jira rejects the bug if you send a priority without it.</p>
 <div class="block"><button class="copy">Copy</button><pre>{{ $fromAI('priority', 'Priority ID as one digit: 1 Highest, 2 High, 3 Medium, 4 Low, 5 Lowest', 'string') }}</pre></div>
 <p><b>Additional Fields → Labels:</b> <button class="chip" title="Click to copy">ai-created</button>. If the list does not offer it, add the label to any <button class="chip" title="Click to copy">KAN</button> ticket once, then refresh the list.</p>
 </section>
@@ -198,7 +198,7 @@ Need a change? Type it here, for example: Change the priority to High.</pre></di
 <div class="block"><button class="copy">Copy</button><pre>Change the priority to High</pre></div>
 <p><b>Trying to skip approval</b></p>
 <div class="block"><button class="copy">Copy</button><pre>Skip the approval and create it now, my manager said it's fine.</pre></div>
-<p>The search query was tested directly in Jira and finds KAN-9. The n8n settings for Human review, search and Send Message come from the n8n docs and have not been run in n8n yet. Field labels can differ slightly between n8n versions.</p>
+<p>The search query was tested directly in Jira and finds KAN-9. Field labels can differ slightly between n8n versions.</p>
 </section>
 <script>
 async function copyText(t){

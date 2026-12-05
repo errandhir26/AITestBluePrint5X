@@ -26,7 +26,7 @@ Not in version 1: screenshot upload, auto-assign, stories/tasks, several project
 |---|---|
 | Bug created without a review | Human review step (section 7) |
 | Expected result and everything after it became part of the last numbered step | Blank lines between sections, now in the system message |
-| Priority stayed Medium although login was blocked; no `ai-created` label | Fill in Priority and Labels in the create node (section 6) |
+| Priority stayed Medium although login was blocked; no `ai-created` label | Add the Priority field to the Bug form in Jira first, then fill in Priority and Labels in the create node (section 6) |
 | "Assignee: <name>" was written into the description, and nobody was assigned | The agent now tells the tester to set the assignee in Jira |
 | The link showed `YOUR-DOMAIN` | Replace it in the system message (section 2) |
 | Ticket created by a personal Jira account | Use the service account before rollout |
@@ -231,7 +231,7 @@ Create one bug in Jira. Use it when all required details are known and the dupli
 ```text
 {{ $fromAI('description', 'Full bug description in Jira wiki markup, using the headings and order from the system message', 'string') }}
 ```
-**Additional Fields → Priority** (choose "By ID", then Expression). If you leave it out, Jira sets every bug to Medium.
+**Additional Fields → Priority** (choose "By ID", then Expression). If you leave it out, Jira sets every bug to Medium. The Priority field must also be on the Bug form in `KAN` (Project settings → Bug → add Priority). It is not there today, and Jira rejects the bug if you send a priority without it.
 ```text
 {{ $fromAI('priority', 'Priority ID as one digit: 1 Highest, 2 High, 3 Medium, 4 Low, 5 Lowest', 'string') }}
 ```
