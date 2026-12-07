@@ -1,0 +1,1 @@
+print( "Hello Python first programming ggg !")
