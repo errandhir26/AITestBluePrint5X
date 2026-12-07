@@ -1,1 +1,1 @@
-print( "Hello Python first programming ggg !")
+print( "Hello Python first programming !")
